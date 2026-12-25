@@ -402,7 +402,7 @@ class OneStoreBillingBridge(
 
     private fun errorName(code: Int): String = when (code) {
         PurchaseClient.ResponseCode.RESULT_OK -> "RESULT_OK"
-        PurchaseClient.ResponseCode.USER_CANCELED -> "USER_CANCELED"
+        PurchaseClient.ResponseCode.RESULT_USER_CANCELED -> "USER_CANCELED"
         PurchaseClient.ResponseCode.RESULT_SERVICE_UNAVAILABLE -> "RESULT_SERVICE_UNAVAILABLE"
         PurchaseClient.ResponseCode.RESULT_BILLING_UNAVAILABLE -> "RESULT_BILLING_UNAVAILABLE"
         PurchaseClient.ResponseCode.RESULT_ITEM_UNAVAILABLE -> "RESULT_ITEM_UNAVAILABLE"
