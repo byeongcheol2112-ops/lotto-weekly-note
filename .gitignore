@@ -1,0 +1,22 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 서명 키스토어 — 절대 커밋 금지 (GitHub Actions Secret ANDROID_SIGNING 으로만 전달)
+keystore/
+*.jks
+*.p12
+*.pfx
+*.keystore
+keystore-password.txt
+ANDROID_SIGNING*
+
+# QA 산출물
+tools/qa_out/

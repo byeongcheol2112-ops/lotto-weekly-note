@@ -1,0 +1,23 @@
+{
+ "name": "로또 주간노트 — 로또6/45 · 연금복권720+ 주간 통계",
+ "short_name": "로또 주간노트",
+ "description": "동행복권 실제 당첨 통계로 로또6/45·연금복권720+ 번호를 주간 추천하고 구매 타이밍을 알려 주는 프로토타입",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "background_color": "#f2f5fa",
+ "theme_color": "#1e3a8a",
+ "lang": "ko",
+ "orientation": "portrait",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

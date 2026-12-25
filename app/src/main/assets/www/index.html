@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#1e3a8a">
+<title>로또 주간노트 — 로또6/45 · 연금복권720+ 주간 통계</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">645</div>
+      <div class="brand-txt">
+        <h1>로또 주간노트</h1>
+        <p>로또6/45 · 연금복권720+ 주간 통계</p>
+      </div>
+    </div>
+    <button id="plan-chip" class="plan-chip" type="button" aria-label="멤버십 플랜 보기">무료 체험</button>
+  </header>
+
+  <main id="main">
+
+    <!-- ══════════ TAB 1 : 로또 6/45 추천 ══════════ -->
+    <section id="tab-lotto" class="tab active" data-tab="lotto">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-badge" id="lotto-ep-badge">1256회</span>
+          <span class="hero-sub" id="lotto-countdown">마감까지 계산 중…</span>
+        </div>
+        <div class="hero-big">이번 주 로또 6/45</div>
+        <p class="hero-desc">최근 50회 실제 당첨번호 통계로 <b>밸런스 조합</b>을 골라 드려요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>추출 로직</h2>
+          <button class="mini-link" type="button" id="logic-toggle" aria-expanded="false">자세히</button>
+        </div>
+        <div class="chips" id="logic-chips">
+          <span class="chip">홀짝 2:4 ~ 4:2</span>
+          <span class="chip">고저 2:4 ~ 4:2</span>
+          <span class="chip" id="chip-sum">합계 115 ~ 175</span>
+          <span class="chip">연번 0 ~ 1쌍</span>
+          <span class="chip">중복 없음</span>
+        </div>
+        <div id="logic-detail" class="logic-detail hidden">
+          <p>· <b>홀짝·고저</b>: 홀수 2~4개, 1~22(저)와 23~45(고) 각각 2~4개가 되도록 맞춥니다.</p>
+          <p>· <b>합계</b>: 최근 20회 평균 <b id="logic-sum-mean">145.4</b> ± 30 범위만 허용합니다.</p>
+          <p>· <b>연번</b>: 연속된 두 수(예: 14·15)는 최대 1쌍까지만.</p>
+          <p>· <b>다출현(핫)</b>: 최근 20회 출연 상위 10개 번호 <span id="logic-hot-list"></span></p>
+          <p>· <b>장기 미출현(콜드)</b>: 최근 50회 기준 가장 오래 안 나온 상위 10개 <span id="logic-cold-list"></span></p>
+          <p>· <b>이웃수</b>: 최신 회차(<span id="logic-latest-ep">1255</span>회) 당첨번호 ±1 <span id="logic-neighbor-list"></span></p>
+          <p class="logic-warn">통계·오락 참고용이며 당첨을 보장하지 않습니다. 모든 조합의 1등 확률은 8,145,060분의 1로 같습니다.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>필터 <span class="tier-tag" id="filter-tier-tag">스탠다드</span></h2>
+          <span class="head-sub" id="filter-state">필터를 켜면 그 조건을 꼭 넣어 뽑아요</span>
+        </div>
+        <div class="filters" id="filters">
+          <button type="button" class="filter-chip" data-filter="hot">다출현 포함 <span class="lock">🔒</span></button>
+          <button type="button" class="filter-chip" data-filter="cold">장기 미출현 포함 <span class="lock">🔒</span></button>
+          <button type="button" class="filter-chip" data-filter="neighbor">이웃수 1~2개 <span class="lock">🔒</span></button>
+          <button type="button" class="filter-chip" data-filter="ends">끝수 중복 없음 <span class="lock">🔒</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>몇 게임을 뽑을까요?</h2>
+        </div>
+        <div class="seg" id="game-tier" role="tablist" aria-label="게임 수 선택">
+          <button type="button" data-count="5" role="tab">
+            <b>5게임</b><span>라이트 · 월 1,900원</span><i class="seg-lock">🔒</i>
+          </button>
+          <button type="button" data-count="10" role="tab">
+            <b>10게임</b><span>스탠다드 · 월 2,900원</span><i class="seg-lock">🔒</i>
+          </button>
+          <button type="button" data-count="20" role="tab">
+            <b>20게임</b><span>프로 · 월 4,900원</span><i class="seg-lock">🔒</i>
+          </button>
+        </div>
+        <p class="quota" id="free-quota">이번 주 무료 체험 3회 남음 · 1회당 3게임</p>
+        <button type="button" id="btn-generate" class="btn-primary">이번 주 번호 추천받기</button>
+      </div>
+
+      <div id="lotto-results" class="results"></div>
+
+      <details class="card saved" id="saved-lotto">
+        <summary><span>저장한 로또 번호</span><b id="saved-lotto-count">0게임</b></summary>
+        <div id="saved-lotto-list" class="saved-list"></div>
+      </details>
+
+      <p class="foot-note">데이터: 동행복권 공식 회차결과 API · <span id="foot-lotto-range">1206~1255회</span> · <span id="foot-fetched">2026-12-25</span> 수집</p>
+    </section>
+
+    <!-- ══════════ TAB 2 : 연금복권 720+ ══════════ -->
+    <section id="tab-pension" class="tab" data-tab="pension">
+      <div class="hero hero-pen">
+        <div class="hero-top">
+          <span class="hero-badge" id="pen-ep-badge">348회</span>
+          <span class="hero-sub" id="pen-dday">추첨까지 계산 중…</span>
+        </div>
+        <div class="hero-big">연금복권 720+</div>
+        <p class="hero-desc">조(1~5조) + 6자리 번호. <b>목요일 17:00 판매 마감</b>, 19:05 추첨.</p>
+        <div class="count-box">
+          <div class="count-cell"><span>추첨까지</span><b id="pen-countdown">--:--:--</b></div>
+          <div class="count-cell"><span>판매 마감까지</span><b id="pen-close-countdown">--:--:--</b></div>
+        </div>
+      </div>
+
+      <div class="card" id="pen-latest-card">
+        <div class="card-head"><h2>최근 회차</h2><span class="head-sub" id="pen-latest-meta"></span></div>
+        <div id="pen-latest" class="pen-latest"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>추천 옵션</h2></div>
+        <div class="opt-row">
+          <label for="pen-jo">조 선택</label>
+          <select id="pen-jo">
+            <option value="auto">자동 (1~5조 무작위)</option>
+            <option value="set">1~5조 세트 (5장 · 5,000원)</option>
+            <option value="1">1조</option><option value="2">2조</option><option value="3">3조</option>
+            <option value="4">4조</option><option value="5">5조</option>
+          </select>
+        </div>
+        <div class="opt-row">
+          <label for="pen-end">끝자리</label>
+          <select id="pen-end">
+            <option value="auto">자동</option>
+            <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <button type="button" class="toggle-chip on" id="pen-nodupe" aria-pressed="true">같은 숫자 2회 이하</button>
+          <button type="button" class="toggle-chip on" id="pen-nocon" aria-pressed="true">연속 숫자 제외 (예: 12·34)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>몇 조합을 뽑을까요?</h2></div>
+        <div class="seg" id="pen-tier" role="tablist" aria-label="연금복권 조합 수 선택">
+          <button type="button" data-sets="1" role="tab"><b>1조합</b><span>무료 체험 · 라이트</span><i class="seg-lock">🔒</i></button>
+          <button type="button" data-sets="2" role="tab"><b>2조합</b><span>스탠다드 · 월 2,900원</span><i class="seg-lock">🔒</i></button>
+          <button type="button" data-sets="5" role="tab"><b>5조합</b><span>프로 · 월 4,900원</span><i class="seg-lock">🔒</i></button>
+        </div>
+        <p class="quota" id="pen-quota"></p>
+        <button type="button" id="btn-pen-generate" class="btn-primary">연금복권 번호 추천받기</button>
+      </div>
+
+      <div id="pen-results" class="results"></div>
+
+      <details class="card saved" id="saved-pen">
+        <summary><span>저장한 연금복권 번호</span><b id="saved-pen-count">0조합</b></summary>
+        <div id="saved-pen-list" class="saved-list"></div>
+      </details>
+
+      <div class="card">
+        <div class="card-head"><h2>연금복권 720+ 구조</h2><span class="head-sub">동행복권 공식</span></div>
+        <div class="table-wrap">
+          <table class="prize-table">
+            <thead><tr><th>등위</th><th>조건</th><th>당첨금</th><th>확률</th></tr></thead>
+            <tbody>
+              <tr><td>1등</td><td>조 + 6자리 일치</td><td>월 700만원 × 20년</td><td>1/5,000,000</td></tr>
+              <tr><td>2등</td><td>조만 다르고 6자리 일치</td><td>월 100만원 × 10년</td><td>1/1,250,000</td></tr>
+              <tr><td>3등</td><td>끝 5자리</td><td>100만원</td><td>1/111,111</td></tr>
+              <tr><td>4등</td><td>끝 4자리</td><td>10만원</td><td>1/11,111</td></tr>
+              <tr><td>5등</td><td>끝 3자리</td><td>5만원</td><td>1/1,111</td></tr>
+              <tr><td>6등</td><td>끝 2자리</td><td>5,000원</td><td>1/111</td></tr>
+              <tr><td>7등</td><td>끝 1자리</td><td>1,000원</td><td>1/10</td></tr>
+              <tr><td>보너스</td><td>별도 6자리 일치</td><td>월 100만원 × 10년</td><td>1/1,000,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-note">1장 1,000원 · 1~5조 같은 번호 5장(세트, 5,000원)이 1등이면 나머지 4장이 2등이 돼요. 첫 10년 월 1,100만원, 다음 10년 월 700만원(세전). 세트로 사도 1등 확률은 5배가 아니라 그대로 500만분의 1이에요.</p>
+      </div>
+
+      <p class="foot-note">데이터: 동행복권 공식 회차결과 API · <span id="foot-pen-range"></span> · 통계·오락 참고용이며 당첨을 보장하지 않습니다.</p>
+    </section>
+
+    <!-- ══════════ TAB 3 : 구매 타이밍 & 알림 ══════════ -->
+    <section id="tab-timing" class="tab" data-tab="timing">
+      <div class="hero hero-timing">
+        <div class="hero-big">구매 타이밍 &amp; 알림</div>
+        <p class="hero-desc">요일·시간이 <b>당첨 확률</b>을 바꾸지는 않아요. 대신 <b>사람이 몰리는 때</b>와 <b>마감 시각</b>을 알려 드릴게요.</p>
+      </div>
+
+      <div class="card insight">
+        <div class="card-head"><h2>요일별 판매 집중도</h2><span class="src-tag">복권위원회</span></div>
+        <div class="bars" id="dow-bars" aria-label="요일별 로또 판매 비중"></div>
+        <p class="insight-txt"><b>금·토에 60% 이상</b>이 몰려요. 토요일은 추첨 당일이라 42% 가까이 팔립니다.</p>
+        <p class="src-line">나눔로또 1~317회(2002~2008) 매출 분석 · 문화일보 2009.02.02. 복권위원회 1~368회 분석(2012 보도): 토 41.2% · 금 19.2% · 목 11.6% · 수 10.0% · 일 2.0%.</p>
+      </div>
+
+      <div class="card insight">
+        <div class="card-head"><h2>토요일 시간대</h2><span class="src-tag">나눔로또</span></div>
+        <div class="clock-strip">
+          <div class="cs"><span>06</span><small>판매 시작</small></div>
+          <div class="cs hot"><span>18~20</span><small>구매 집중</small></div>
+          <div class="cs close"><span>20:00</span><small>판매 마감</small></div>
+          <div class="cs"><span>20:35</span><small>추첨</small></div>
+        </div>
+        <p class="insight-txt">토요일 <b>오후 6~8시</b>에 구매가 가장 몰려요. 오후 7~8시가 판매 정점이었어요.</p>
+        <p class="src-line">문화일보 2009.02.02 · 중앙일보 2011.03.18(나눔로또) · 마감은 동행복권 서버 시각 기준이라 몇 초라도 늦으면 다음 회차로 넘어가요. 2~3시간 여유를 두고 사는 게 안전해요.</p>
+      </div>
+
+      <div class="card insight">
+        <div class="card-head"><h2>1등 구매 요일 분포</h2><span class="src-tag">2014년 51회차</span></div>
+        <div class="table-wrap">
+          <table class="dow-table">
+            <thead><tr><th>요일</th><th>1등 구매 비중</th><th>판매액 비중</th><th>동일 판매액 가정 지수</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>목</td><td>14.2%</td><td>11.7%</td><td><b>121.4</b></td></tr>
+              <tr class="hl"><td>토</td><td>42.8%</td><td>40.9%</td><td><b>104.6</b></td></tr>
+              <tr><td>일</td><td>2.6%</td><td>2.6%</td><td>100.0</td></tr>
+              <tr><td>화</td><td>8.5%</td><td>8.9%</td><td>95.5</td></tr>
+              <tr><td>월</td><td>6.5%</td><td>7.1%</td><td>94.4</td></tr>
+              <tr><td>금</td><td>17.0%</td><td>18.9%</td><td>89.9</td></tr>
+              <tr><td>수</td><td>8.2%</td><td>9.9%</td><td>82.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="insight-txt">“목요일에 사면 잘 맞는다”는 뜻이 아니에요. <b>51회차 표본의 우연</b>일 수 있고, 요일과 무관하게 1게임 1등 확률은 <b>8,145,060분의 1</b>로 같아요.</p>
+        <p class="src-line">세계일보 2014.12.27 (기획재정부·나눔로또, 579~629회차 중 51회 추첨 · 1등 388명).</p>
+      </div>
+
+      <div class="card insight">
+        <div class="card-head"><h2>자동 vs 수동 vs 반자동</h2><span class="src-tag">262~1255회</span></div>
+        <div class="ratio-bar" aria-label="1등 구매 방식 비중">
+          <div class="rb auto" style="width:66.3%">자동 66.3%</div>
+          <div class="rb manual" style="width:30.9%">수동 30.9%</div>
+          <div class="rb semi" style="width:2.8%" title="반자동 2.8%" aria-label="반자동 2.8%"></div>
+        </div>
+        <p class="insight-txt">1등 9,454명 중 자동 66.3% · 수동 30.9% · 반자동 2.8%. <b>확률은 방식과 무관하게 같아요.</b> 다만 여러 사람이 많이 고르는 수동 조합은 1등이 나올 때 <b>함께 나눠 갖을 가능성</b>이 있어요(1128회 수동 52명 1등 → 1인 약 4.2억원).</p>
+        <p class="src-line">동행복권 회차별 당첨결과(1등 선택 방식) 262~1255회 · 2026-12-19 기준 9,454명 집계.</p>
+      </div>
+
+      <div class="card insight">
+        <div class="card-head"><h2>마감·추첨 시간표</h2><span class="src-tag">동행복권</span></div>
+        <div class="table-wrap">
+          <table class="prize-table">
+            <thead><tr><th></th><th>로또 6/45</th><th>연금복권 720+</th></tr></thead>
+            <tbody>
+              <tr><td>판매</td><td>일~금 06:00~24:00<br>토 06:00~20:00</td><td>금~수 종일<br>목 22:00~24:00</td></tr>
+              <tr><td>판매 마감</td><td><b>토 20:00</b></td><td><b>목 17:00</b></td></tr>
+              <tr><td>추첨</td><td>토 20:35경 (MBC)</td><td>목 19:05경 (MBC)</td></tr>
+              <tr><td>다음 회차</td><td>일 06:00</td><td>목 22:00</td></tr>
+              <tr><td>인터넷 한도</td><td>회차 5,000원</td><td>하루 15만원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src-line">동행복권 로또6/45 판매약관 제11조·소개, 연금복권720+ 소개 (2026-11 확인). 판매점 운영시간은 점포마다 달라요.</p>
+      </div>
+
+      <div class="card" id="alerts-card">
+        <div class="card-head"><h2>내 맞춤 알림</h2><span class="head-sub">매주 반복 · 이 기기에 저장</span></div>
+        <div id="alerts-list" class="alerts"></div>
+        <div class="btn-row">
+          <button type="button" id="btn-ics" class="btn-primary">캘린더(.ics)로 받기</button>
+          <button type="button" id="btn-notify" class="btn-ghost">기기 알림 켜기</button>
+        </div>
+        <p class="small-note" id="ics-status">켜 둔 알림을 매주 반복 일정으로 캘린더 앱에 넣어 드려요. (알림 10분 전)</p>
+      </div>
+
+      <div class="card" id="tools-card">
+        <div class="card-head"><h2 id="tools-title">프로토타입 도구</h2></div>
+        <p class="small-note" id="tools-desc">이 화면은 체험용 프로토타입이에요. 실제 결제는 이루어지지 않으며, 플랜 데모 상태는 이 기기에만 저장돼요.</p>
+        <button type="button" id="btn-reset" class="btn-ghost wide">데모 상태 초기화</button>
+      </div>
+      <p class="foot-note">수치는 모두 공개된 보도·공식 자료이며, 과거 통계는 미래를 예측하지 않습니다.</p>
+    </section>
+
+    <!-- ══════════ TAB 4 : 번호 통계 ══════════ -->
+    <section id="tab-stats" class="tab" data-tab="stats">
+      <div class="hero hero-stats">
+        <div class="hero-big">번호 통계</div>
+        <p class="hero-desc" id="stats-basis">동행복권 공식 · 최근 50회 · 수집 중…</p>
+      </div>
+
+      <div class="card" id="stats-latest-card">
+        <div class="card-head"><h2>최신 회차 당첨번호</h2><span class="head-sub" id="stats-latest-meta"></span></div>
+        <div id="stats-latest"></div>
+      </div>
+
+      <div class="window-row">
+        <span>조회 기간</span>
+        <div class="seg seg-sm" id="stats-window" role="tablist">
+          <button type="button" data-win="10" role="tab">최근 10회</button>
+          <button type="button" data-win="20" role="tab">최근 20회</button>
+        </div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="card-head"><h2>최근 다출현 번호 <small>(핫번호)</small></h2><span class="free-tag">무료</span></div>
+        <div id="stat-hot" class="num-grid"></div>
+        <p class="src-line" id="stat-hot-src"></p>
+      </div>
+
+      <div class="card stat-card">
+        <div class="card-head"><h2>장기 미출현 번호 <small>(콜드번호)</small></h2><span class="free-tag">무료</span></div>
+        <div id="stat-cold" class="num-grid"></div>
+        <p class="src-line" id="stat-cold-src"></p>
+      </div>
+
+      <!-- 심층 통계 게이트 -->
+      <div class="card gate-card" id="deep-gate">
+        <div class="gate-icon">🔎</div>
+        <h3 id="gate-title">심층 통계 — 끝수 · 이웃수 · 구간 · AC</h3>
+        <p id="gate-desc">끝수 분석, 이웃수(직전 회차 ±1), 번호대 분포, 연번, 홀짝·고저, AC값과 합계를 볼 수 있어요. 무료로 주 3회 체험해 보세요.</p>
+        <button type="button" id="btn-deep-trial" class="btn-primary">심층 통계 체험하기</button>
+        <p class="small-note" id="gate-quota"></p>
+      </div>
+
+      <div id="deep-body" class="hidden">
+        <div class="card stat-card">
+          <div class="card-head"><h2>끝수 분석 <small>(0끝~9끝)</small></h2><span class="deep-tag">심층</span></div>
+          <div class="end-chart" id="stat-ends"></div>
+          <p class="insight-txt" id="stat-ends-summary"></p>
+          <p class="src-line" id="stat-ends-src"></p>
+        </div>
+
+        <div class="card stat-card">
+          <div class="card-head"><h2>이웃수 <small>(직전 회차 ±1)</small></h2><span class="deep-tag">심층</span></div>
+          <p class="stat-lead" id="stat-neighbor-lead"></p>
+          <div class="chips" id="stat-neighbor-chips"></div>
+          <div class="mini-stat-row" id="stat-neighbor-facts"></div>
+          <p class="src-line">기준: 당첨번호 6개(보너스 제외)의 ±1 중 당첨번호를 뺀 수. 예: 1254회 24·33·… → 1255회에 23이 들어와 1개 적중.</p>
+        </div>
+
+        <div class="card stat-card">
+          <div class="card-head"><h2>연번(연속수) · 구간 분포</h2><span class="deep-tag">심층</span></div>
+          <div class="mini-stat-row" id="stat-consec"></div>
+          <div class="segments" id="stat-segment"></div>
+          <p class="src-line" id="stat-segment-src"></p>
+        </div>
+
+        <div class="card stat-card">
+          <div class="card-head"><h2>홀짝 · 고저 · AC · 합계</h2><span class="deep-tag">심층</span></div>
+          <div class="kv-grid" id="stat-oehl"></div>
+          <p class="src-line" id="stat-acsum-src"></p>
+        </div>
+
+        <button type="button" id="btn-use-filters" class="btn-primary wide">이 기준으로 번호 뽑기 →</button>
+      </div>
+
+      <p class="foot-note" id="stats-foot">통계는 지난 결과를 정리한 참고 자료이며, 어떤 통계도 당첨 확률을 바꾸지 않아요.</p>
+    </section>
+
+  </main>
+
+  <nav id="tabbar" aria-label="주요 메뉴">
+    <button type="button" data-tab="lotto" class="active">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9.2" cy="9.4" r="1.1" class="fill"/><circle cx="14.8" cy="9.4" r="1.1" class="fill"/><circle cx="9.2" cy="14.6" r="1.1" class="fill"/><circle cx="14.8" cy="14.6" r="1.1" class="fill"/></svg>
+      <span>로또 추천</span>
+    </button>
+    <button type="button" data-tab="pension">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="14.5" r="1.8" class="fill"/></svg>
+      <span>연금복권</span>
+    </button>
+    <button type="button" data-tab="timing">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg>
+      <span>타이밍</span>
+    </button>
+    <button type="button" data-tab="stats">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5V13M12 19.5V6M19 19.5v-9"/><path d="M3.5 19.5h17"/></svg>
+      <span>통계</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════ 구독 페이월 모달 ══════════ -->
+<div id="paywall" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+  <div class="pw-backdrop" data-close="1"></div>
+  <div class="pw-sheet">
+    <div class="pw-head">
+      <div>
+        <h2 id="pw-title">로또 주간노트 멤버십</h2>
+        <p>통계로 고르는 주간 번호 — 필요할 만큼만.</p>
+      </div>
+      <button type="button" id="pw-close" class="pw-close" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="pw-billing" id="pw-billing" role="tablist" aria-label="결제 주기">
+      <button type="button" data-billing="year" class="active" role="tab">연간 구독 <span>반값 · 기본 선택</span></button>
+      <button type="button" data-billing="month" role="tab">월간 구독</button>
+    </div>
+
+    <div id="pw-tiers" class="pw-tiers"></div>
+
+    <div id="pw-manage" class="pw-manage hidden">
+      <div class="pw-manage-txt"><b id="pw-manage-title">구독 중</b><span id="pw-manage-sub"></span></div>
+      <button type="button" id="pw-manage-btn" class="pw-manage-btn">구독 관리</button>
+    </div>
+
+    <p class="pw-disclaimer">· 통계·오락 참고용이며 <b>당첨을 보장하지 않습니다</b>. 복권은 만 19세 이상만 구매할 수 있습니다.<br>· 정기 결제는 구독 기간 종료 전에 해지할 수 있으며, 해지 시 다음 결제일부터 청구되지 않습니다.</p>
+    <p class="pw-prototype" id="pw-prototype">프로토타입 화면이에요. 실제 결제는 이루어지지 않고, 버튼을 누르면 이 기기에서 데모로 플랜이 켜져요.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/lotto_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
